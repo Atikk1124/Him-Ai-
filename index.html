@@ -3,125 +3,313 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Him Ai Assistant</title>
+    <title>NeXia Ai - Advanced System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        /* CSS में कोई बदलाव नहीं */
-        :root { --background-color: #ffffff; --text-color: #000000; --header-bg-color: #f1f1f1; --input-bg-color: #ffffff; --input-border-color: #ccc; --button-bg-color: #007bff; --button-text-color: #ffffff; --user-msg-bg: #e9e9eb; --user-msg-text: #000000; --ai-msg-text: #000000; }
-        body.dark-mode { --background-color: #000000; --text-color: #ffffff; --header-bg-color: #1e1e1e; --input-bg-color: #2c2c2c; --input-border-color: #555; --button-bg-color: #0056b3; --user-msg-bg: #2f2f2f; --user-msg-text: #ffffff; --ai-msg-text: #ffffff; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: var(--background-color); color: var(--text-color); display: flex; flex-direction: column; height: 100vh; transition: background-color 0.3s, color 0.3s; }
-        .header { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; background-color: var(--header-bg-color); border-bottom: 1px solid var(--input-border-color); flex-shrink: 0; }
-        .header .logo-container { display: flex; align-items: center; gap: 10px; }
-        .header .logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-        .header .app-name { font-size: 1.5em; font-weight: bold; }
-        .theme-switcher { cursor: pointer; width: 35px; height: 35px; padding: 2px; }
-        .theme-switcher svg { width: 100%; height: 100%; }
-        .chat-container { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
-        .message { max-width: 80%; padding: 12px 18px; border-radius: 20px; line-height: 1.5; font-size: 16px; word-wrap: break-word; }
-        .user-message { align-self: flex-end; background-color: var(--user-msg-bg); color: var(--user-msg-text); border-bottom-right-radius: 5px; }
-        .ai-message { align-self: flex-start; background-color: transparent; color: var(--ai-msg-text); padding: 0; }
-        .ai-message .text { margin-bottom: 10px; }
-        .ai-message .actions { display: flex; align-items: center; gap: 15px; }
-        .ai-message .actions svg { width: 20px; height: 20px; fill: var(--text-color); cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
-        .ai-message .actions svg:hover { opacity: 1; }
-        .input-area { display: flex; padding: 10px; border-top: 1px solid var(--input-border-color); background-color: var(--header-bg-color); gap: 10px; flex-shrink: 0; }
-        .input-area input { flex-grow: 1; padding: 12px 15px; border: 1px solid var(--input-border-color); border-radius: 22px; background-color: var(--input-bg-color); color: var(--text-color); font-size: 1em; }
-        .input-area input:focus { outline: none; border-color: #007bff; }
-        .input-area button { padding: 0 20px; border: none; border-radius: 22px; background-color: var(--button-bg-color); color: var(--button-text-color); font-size: 1em; font-weight: bold; cursor: pointer; transition: background-color 0.3s; }
-        .input-area button:hover { opacity: 0.9; }
-        .loading { align-self: flex-start; color: var(--ai-msg-text); font-style: italic; }
+        /* === 1. Global Setup === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #020617;
+        }
+
+        /* === 2. FIXED BACKGROUND === */
+        .fixed-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at top left, #0f172a, #020617, #000000);
+            z-index: -10;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 10s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+
+        .orb-1 {
+            top: -10%; left: -10%; width: 500px; height: 500px;
+            background: rgba(0, 212, 255, 0.2);
+        }
+        .orb-2 {
+            bottom: -10%; right: -10%; width: 400px; height: 400px;
+            background: rgba(79, 70, 229, 0.2);
+        }
+        .orb-3 {
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 300px; height: 300px;
+            background: rgba(236, 72, 153, 0.15);
+            animation: none;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 30px); }
+        }
+
+        /* === 3. Main Content === */
+        .content-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            margin-top: 20px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        header .badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ccc;
+        }
+
+        /* Glass Panels */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 850px;
+            transition: transform 0.3s ease;
+            animation: fadeInUp 1s ease-out forwards;
+            opacity: 0;
+            margin-bottom: 25px;
+        }
+
+        /* Download Strip */
+        .download-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 30px;
+            animation-delay: 0.1s;
+        }
+        .download-strip:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-3px);
+        }
+
+        .app-logo {
+            width: 80px; height: 80px;
+            border-radius: 18px; overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1); flex-shrink: 0;
+        }
+        .app-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+        .app-info { flex: 1; margin-left: 25px; }
+        .app-info h2 { font-size: 1.5rem; font-weight: 600; color: white; margin-bottom: 5px; }
+        .app-info p { font-size: 0.9rem; color: rgba(255, 255, 255, 0.6); display: flex; align-items: center; gap: 10px; }
+        .dot { width: 8px; height: 8px; background-color: #00d4ff; border-radius: 50%; box-shadow: 0 0 8px #00d4ff; }
+
+        .btn-download {
+            background: linear-gradient(135deg, #00d4ff 0%, #0051ff 100%);
+            color: white; text-decoration: none; padding: 12px 28px;
+            border-radius: 12px; font-weight: 600; font-size: 1rem;
+            box-shadow: 0 8px 20px rgba(0, 81, 255, 0.25);
+            transition: transform 0.2s ease; display: flex; align-items: center; gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1); white-space: nowrap;
+        }
+        .btn-download:hover { transform: scale(1.02); box-shadow: 0 10px 25px rgba(0, 212, 255, 0.35); }
+        .btn-download svg { width: 20px; height: 20px; fill: white; }
+
+        /* Description Box */
+        .details-box { padding: 40px; animation-delay: 0.2s; }
+        .details-box p { margin-bottom: 20px; line-height: 1.7; color: rgba(255, 255, 255, 0.85); font-size: 1.05rem; }
+        .highlight { color: #5eead4; font-weight: 600; }
+        .slogan-container {
+            margin-top: 30px; padding-left: 20px; border-left: 3px solid #00d4ff;
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.05), transparent);
+            padding: 15px; border-radius: 0 10px 10px 0;
+        }
+        .slogan { font-size: 1.2rem; font-style: italic; color: white; }
+
+        /* Contact Box Styling */
+        .contact-box {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation-delay: 0.3s;
+            margin-bottom: 50px;
+        }
+
+        .contact-row {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .contact-row:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .contact-icon {
+            width: 35px; height: 35px;
+            border-radius: 50%; overflow: hidden;
+            margin-right: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .contact-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+        .contact-text {
+            font-size: 0.95rem; color: rgba(255, 255, 255, 0.9);
+            font-weight: 500; word-break: break-all;
+        }
+        .contact-label {
+            font-size: 0.75rem; color: rgba(255, 255, 255, 0.5);
+            display: block; margin-bottom: 2px;
+        }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 650px) {
+            header h1 { font-size: 2.2rem; }
+            .download-strip { flex-direction: column; text-align: center; gap: 20px; padding: 25px; }
+            .app-info { margin-left: 0; }
+            .app-info p { justify-content: center; }
+            .btn-download { width: 100%; justify-content: center; }
+            .details-box { padding: 25px; }
+        }
     </style>
 </head>
-<body class="dark-mode">
+<body>
 
-    <header class="header">
-        <div class="logo-container">
-            <!-- ===== LOGO YAHAN BADAL DIYA GAYA HAI ===== -->
-            <img src="https://files.catbox.moe/3vgll2.jpg" alt="Logo" class="logo">
-            <span class="app-name">Him Ai Assistant</span>
+    <!-- FIXED BACKGROUND -->
+    <div class="fixed-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content-wrapper">
+        
+        <header>
+            <h1>NeXia Ai</h1>
+            <span class="badge">Created by Mohd Atik</span>
+        </header>
+
+        <!-- 1. Top Strip (DIRECT DOWNLOAD SET) -->
+        <div class="glass-panel download-strip">
+            <div class="app-logo">
+                <img src="https://files.catbox.moe/5y76qd.jpg" alt="NeXia Logo">
+            </div>
+            <div class="app-info">
+                <h2>NeXia AI System</h2>
+                <p><span class="dot"></span> v2.4 • Advanced Automation</p>
+            </div>
+            
+            <!-- Direct Download Link Logic -->
+            <a href="https://drive.google.com/uc?export=download&id=1H3Aug_GwbzbFNAAD8vxXDiEd7kcX_vTa" class="btn-download" download>
+                <svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-5 4h10v2H7v-2z"/></svg>
+                Download App
+            </a>
         </div>
-        <div id="theme-toggle" class="theme-switcher"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="#4169E1"/><path d="M 23.5 5.5 C 20.2 5.8 17.5 8.4 17.5 11.8 C 17.5 15.5 20.8 20 22 21.5 C 16 23.5 11 19.5 11 14 C 11 8.5 16 4.5 21 4.5 C 22.2 4.5 23 4.8 23.5 5.5 Z" fill="white"/></svg></div>
-    </header>
 
-    <main class="chat-container" id="chatContainer"></main>
+        <!-- 2. Details Box -->
+        <div class="glass-panel details-box">
+            <p>
+                <span class="highlight">NeXia</span> is an advanced AI system designed for modern creators and developers.
+                With intelligent reasoning, real-time learning, and high-precision output, NeXia helps you write, code, design, and automate tasks seamlessly.
+            </p>
+            <p>
+                Built for speed and accuracy, NeXia transforms everyday work into a smarter experience.
+            </p>
+            <div class="slogan-container">
+                <span class="slogan">Your idea — NeXia makes it real.</span>
+            </div>
+        </div>
 
-    <footer class="input-area">
-        <input type="text" id="userInput" placeholder="Ask me anything..." autofocus>
-        <button id="sendButton">Send</button>
-    </footer>
+        <!-- 3. INFO BOX (Links Working) -->
+        <div class="glass-panel contact-box">
+            
+            <!-- Telegram -->
+            <a href="https://t.me/Tu_hai_kon_be" target="_blank" class="contact-row">
+                <div class="contact-icon">
+                    <img src="https://files.catbox.moe/d1t1b1.jpg" alt="Telegram Logo">
+                </div>
+                <div>
+                    <span class="contact-label">Telegram</span>
+                    <span class="contact-text">@Tu_hai_kon_be</span>
+                </div>
+            </a>
 
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-      import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics.js";
-      const firebaseConfig = {
-        apiKey: "AIzaSyCFKttUniVMNTm-Nca4LIHaVghmJL9r4tU",
-        authDomain: "aicon-a20ca.firebaseapp.com",
-        databaseURL: "https://aicon-a20ca-default-rtdb.firebaseio.com",
-        projectId: "aicon-a20ca",
-        storageBucket: "aicon-a20ca.firebasestorage.app",
-        messagingSenderId: "190067714355",
-        appId: "1:190067714355:web:9dd43cc2a065a21c24f646",
-        measurementId: "G-3179T9FRCS"
-      };
-      const app = initializeApp(firebaseConfig);
-      const analytics = getAnalytics(app);
-    </script>
-    <script>
-        const themeToggle = document.getElementById('theme-toggle');
-        const body = document.body;
-        const userInput = document.getElementById('userInput');
-        const sendButton = document.getElementById('sendButton');
-        const chatContainer = document.getElementById('chatContainer');
-        const API_KEY = 'AIzaSyCxXVEo3rsD7x-ubyndtvjUO9GnyIvD2oQ';
-        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${API_KEY}`;
-        window.onload = () => userInput.focus();
-        themeToggle.addEventListener('click', () => body.classList.toggle('dark-mode'));
-        function displayMessage(text, sender) {
-            const messageDiv = document.createElement('div');
-            if (sender === 'user') {
-                messageDiv.className = 'message user-message';
-                messageDiv.textContent = text;
-            } else {
-                const displayText = text.replace(/\n/g, '<br>');
-                messageDiv.className = 'ai-message';
-                messageDiv.innerHTML = `<div class="text">${displayText}</div><div class="actions"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg><svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></div>`;
-            }
-            chatContainer.appendChild(messageDiv);
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }
-        async function getAiResponse(prompt) {
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }]
-                    })
-                });
-                if (!response.ok) { throw new Error('API response was not ok'); }
-                const data = await response.json();
-                return data.candidates[0].content.parts[0].text;
-            } catch (error) {
-                console.error('Error:', error);
-                return "माफ़ करें, कुछ गड़बड़ हो गई है। कृपया अपनी API कुंजी या नेटवर्क कनेक्शन की जाँच करें।";
-            }
-        }
-        async function sendMessage() {
-            const userMessage = userInput.value.trim();
-            if (userMessage === '') return;
-            displayMessage(userMessage, 'user');
-            userInput.value = '';
-            userInput.focus();
-            const loadingDiv = document.createElement('div');
-            loadingDiv.className = 'loading';
-            loadingDiv.textContent = 'सोच रहा हूँ...';
-            chatContainer.appendChild(loadingDiv);
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-            const aiResponse = await getAiResponse(userMessage);
-            chatContainer.removeChild(loadingDiv);
-            displayMessage(aiResponse, 'ai');
-        }
-        sendButton.addEventListener('click', sendMessage);
-        userInput.addEventListener('keypress', (event) => { if (event.key === 'Enter') sendMessage(); });
-    </script>
+            <!-- Instagram -->
+            <a href="https://www.instagram.com/Mohd_Atik_00" target="_blank" class="contact-row">
+                <div class="contact-icon">
+                    <img src="https://files.catbox.moe/s6gge0.jpg" alt="Instagram Logo">
+                </div>
+                <div>
+                    <span class="contact-label">Instagram</span>
+                    <span class="contact-text">@Mohd_Atik_00</span>
+                </div>
+            </a>
+
+            <!-- Gmail -->
+            <a href="mailto:MohdAtikAnsari@gmail.com" class="contact-row">
+                <div class="contact-icon">
+                    <img src="https://files.catbox.moe/tjkbui.jpg" alt="Gmail Logo">
+                </div>
+                <div>
+                    <span class="contact-label">Email</span>
+                    <span class="contact-text">MohdAtikAnsari@gmail.com</span>
+                </div>
+            </a>
+
+        </div>
+
+    </div>
+
 </body>
-</html>
+    </html>
